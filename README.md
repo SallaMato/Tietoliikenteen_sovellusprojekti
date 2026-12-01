@@ -258,7 +258,7 @@ Tätä koko prosessia toistetaan kunnes olemme tyytyväisiä. Jokaisella kierrok
 <img width="352" height="195" alt="image" src="https://github.com/user-attachments/assets/9ace6788-efe1-4391-bf41-385a7ab6caa4" />
 
 
-## Kmeans Nordic alustalla (nordic_kmeans kansio)
+## Kmeans Nordic alustalla (viikko_6_kmeans kansio)
 Kmeans algoritmin toteuttamiseen Nordicilla käytettiin aiemmin Pythonilla tuotettua keskipisteet.h tiedostoa. Ohjelma prosessoi kiihtyvyysanturista luettua dataa, lokeroi sen keskipisteet.h tiedoston avulla, ja lähettää tuloksena saadun confusion matrix taulukon sarjaportista Python ohjelmalle visualisointia varten. Alla olevassa esimerkissä näkyy ohjelman toiminta:
 
 Serial output, jossa näkyy että ohjelma lukee anturiarvoja joissa Z on suurin:
