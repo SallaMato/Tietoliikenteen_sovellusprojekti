@@ -83,17 +83,21 @@ käytetty mihinkään, sillä ajastimeen perustuvalla ohjelmalla ei voinut
 luotettavasti saada napattua juuri oikeaa määrää näytteitä.
 
 Ohjelman toimintaa voi säätää .env tiedoston avulla muuttujilla:
-
+```
 DEVICE_ADDR=""
+```
 - BLE laitteen (nrf5340) bluetooth osoite.
-  
+```
 CHARACTERISTIC_UUID=""
+```
 - Kiihtyvyysdatan characteristic uuid koodi.
-  
+```  
 PACKET_DATA_LEN_BYTES=""
+```
 - BLE paketin koko tavuina.
-  
+```  
 TIMER_SECONDS=""
+```
 - Kuinka kauan ohjelma nappaa paketteja.
 
 #### ble_csv_client.py
@@ -103,17 +107,21 @@ näytettä (x,y,z kolmiarvoa) haluaa napata. Näytteet tallennetaan .csv
 tiedostoon.
 
 Ohjelman toimintaa voi säätää .env tiedoston avulla muuttujilla:
-
+```
 DEVICE_ADDR=""
+```
 - BLE laitteen (nrf5340) bluetooth osoite.
-  
+```
 CHARACTERISTIC_UUID=""
+```
 - Kiihtyvyysdatan characteristic uuid koodi.
-  
+```
 PACKET_DATA_LEN_BYTES=""
+```
 - BLE paketin koko tavuina.
-
+```
 MAX_SAMPLE_COUNT=""
+```
 - Kuinka monta yksittäistä (x,y,z) näytettä halutaan napata.
 
 ### python_ble_sql_client
@@ -125,32 +133,41 @@ toisiaan. Tämä onnistui Bleak kirjaston ja asyncio kirjaston avulla.
 Apuna käytettiin myös myql-connector python kirjastoa.
 
 Ohjelman toimintaa voi säätää .env tiedoston avulla muuttujilla:
-
+```
 DEVICE_ADDR=""
+```
 - BLE laitteen (nrf5340) bluetooth osoite.
-  
+```
 CHARACTERISTIC_UUID=""
+```
 - Kiihtyvyysdatan characteristic uuid koodi.
-
+```
 PACKET_DATA_LEN_BYTES=""
+```
 - BLE paketin koko tavuina.  
-
+```
 MAX_SAMPLE_COUNT=""
+```
 - Kuinka monta yksittäistä (x,y,z) näytettä halutaan napata.
-
+```
 MYSQL_ADDR=""
+```
 - MySQL tietokannan IP osoite.
-
+```
 MYSQL_PORT=""
+```
 - MySQL tietokannan portti.
-
+```
 MYSQL_USER=""
+```
 - MySQL tietokannan käyttäjänimi.
-
+```
 MYSQL_PASS=""
+```
 - MySQL tietokannan käyttäjän salasana.
-
+```
 MYSQL_DB_NAME=""
+```
 - MySQL tietokannan nimi.
 
 ### python_sql_client
@@ -158,20 +175,25 @@ Viikolla 3 toteutettu python ohjelma, joka hakee dataa suoraan
 MySQL tietokannasta (10 riviä) ja tulostaa ne terminaaliin.
 
 Ohjelman toimintaa voi säätää .env tiedoston avulla muuttujilla:
-
+```
 MYSQL_ADDR=""
+```
 - MySQL tietokannan IP osoite.
-
+```
 MYSQL_PORT=""
+```
 - MySQL tietokannan portti.
-
+```
 MYSQL_USER=""
+```
 - MySQL tietokannan käyttäjänimi.
-
+```
 MYSQL_PASS=""
+```
 - MySQL tietokannan käyttäjän salasana.
-
+```
 MYSQL_DB_NAME=""
+```
 - MySQL tietokannan nimi.
 
 ### python_tcp_client
@@ -195,21 +217,67 @@ suuren näytteenottotaajuuden mukana. Ohjelmaa käytettiin datan
 keräämiseen koneoppimismallia varten.
 
 Ohjelman toimintaa voi säätää .env tiedoston avulla muuttujilla:
-
+```
 DEVICE_ADDR=""
+```
 - BLE laitteen (nrf5340) bluetooth osoite.
-  
+```
 CHARACTERISTIC_UUID=""
+```
 - Kiihtyvyysdatan characteristic uuid koodi.
-  
+```
 PACKET_DATA_LEN_BYTES=""
+```
 - BLE paketin koko tavuina.
-
+```
 MAX_SAMPLE_COUNT=""
+```
 - Kuinka monta yksittäistä (x,y,z) näytettä halutaan napata.
-
+```
 LABEL=""
+```
 - Minkä nimiseen alikansioon data halutaan tallentaa.
+
+## Kmeans Pythonilla (kmeans_t kansio)
+Projektissa perehdyttiin kmeans algoritmiin, jota käytettiin kiihtyvyysanturidatan luokitteluun. Tavoitteena oli toteuttaa kmeans itse Python ohjelmointi kielellä, joka luki itse kerättyjä kiihtyvyysanturinäytteitä. Ohjelma luokitteli annetun datan 6 eri lokeroon (klusteriin), jotka vastaavat kiihtyvyysanturin kuutta eri suuntaa (X_DOWN, X_UP, Y_DOWN, Y_UP, Z_DOWN, Z_UP). Ohjelma tuotti keskipisteet.h tiedoston, jota käytettiin myöhemmin kmeansin toteuttamiseksi Nordicin alustalla. Alla esimerkki ohjelman toiminnasta yksinkertaisella random testidatalla.
+
+### Keskipisteiden valinta
+Valitaan kuinka monta klusteria (cluster, "k") datasta halutaan tunnistaa. Tässä ohjelmassa tämä arvo on 6, ja se perustuu käyttämiemme suuntien määrään, joita projektissamme on 6 kappaletta. Haluamme siis jaotella datamme 6 eri klusteriin (suuntaan). Valitaan satunnaiset "k" kappaletta klustereiden keskipisteitä (centroid) näytteistä (X).
+<img width="995" height="745" alt="image" src="https://github.com/user-attachments/assets/fdb6d6bd-b892-4f64-b369-2de121a7f36d" />
+
+### Sijoitetaan datapisteet klustereihin
+Mitataan datapisteen eli näytteen etäisyys jokaiseen klusteriin. Tämä tapahtuu mittaamalla datapisteen euklidinen etäisyys klustereiden centroideihin. Datapiste lokeroidaan siihen klusteriin, johon sillä on lyhin etäisyys. Tämä tehdään jokaiselle datapisteelle niin, että lopulta kaikki datapisteet kuuluvat johonkin klusteriin.
+<img width="991" height="740" alt="image" src="https://github.com/user-attachments/assets/7204cbda-9a82-4f9e-a00e-491757558378" />
+
+### Säädetään keskipisteitä
+Lasketaan jokaisen klusterin datapisteiden keskiarvo. Tästä keskiarvosta tulee klusterin uusi keskipiste eli centroid. Tätä ja edellistä vaihetta toistetaan kunnes klustereiden centroidit eivät enää muutu. Tällöin olemme saavuttaneet konvergenssin ("convergence").
+
+### Arvioidaan tulosta
+Arvioidaan (assess) klusteroinnin laatua laskemalla klustereiden variaatio. Ensin lasketaan klustereiden sisältämien datapisteiden etäisyydet klustereiden keskipisteisiin. Etäisyydet korotetaan toiseen potenssiin. Tulokset summataan yhteen. Mitä alhaisempi tulos on, sitä paremmin klusterointi onnistui.
+Tätä koko prosessia toistetaan kunnes olemme tyytyväisiä. Jokaisella kierroksella laskettua variaatiota verrataan aiempaan kierrokseen, ja mikäli se on alhaisempi, nykyisen kierroksen klusteroinnista tulee uusi paras tulos. Lopulliset keskipisteet tallennetaan keskipisteet.h tiedostoon. Alla esimerkki algoritmin tuottamasta keskipisteet.h tiedostosta, johon käytettiin oikeaa anturista kerättyä dataa.
+<img width="352" height="195" alt="image" src="https://github.com/user-attachments/assets/9ace6788-efe1-4391-bf41-385a7ab6caa4" />
+
+
+## Kmeans Nordic alustalla (nordic_kmeans kansio)
+Kmeans algoritmin toteuttamiseen Nordicilla käytettiin aiemmin Pythonilla tuotettua keskipisteet.h tiedostoa. Ohjelma prosessoi kiihtyvyysanturista luettua dataa, lokeroi sen keskipisteet.h tiedoston avulla, ja lähettää tuloksena saadun confusion matrix taulukon sarjaportista Python ohjelmalle visualisointia varten. Alla olevassa esimerkissä näkyy ohjelman toiminta:
+
+Serial output, jossa näkyy että ohjelma lukee anturiarvoja joissa Z on suurin:
+```
+x: 1625, y: 1728, z: 2065
+Classified 40 measurements. Press Button 4 to sent via serial.Confusion matrix =
+cp1 cp2 cp3 cp4 cp5 cp6
+cp1 0   0   0   0   0   0
+cp2 0   0   0   0   0   0
+cp3 0   0   0   0   0   0
+cp4 0   0   0   0   0   0
+cp5 0   0   0   0   120   0
+cp6 0   0   0   0   0   0
+```
+
+Python ohjelman tuottama confusion matrix:
+<img width="796" height="582" alt="image" src="https://github.com/user-attachments/assets/06cb1622-5524-431c-a7da-eb3e0bda0cfd" />
+
+
 
 ## Palvelimet, tietokannat ja raspberry PI reititin
 Projektissa oli käytössä kaksi virtuaalista Ubuntu palvelinta.
