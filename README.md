@@ -277,6 +277,77 @@ cp6 0   0   0   0   0   0
 Python ohjelman tuottama confusion matrix:
 <img width="796" height="582" alt="image" src="https://github.com/user-attachments/assets/06cb1622-5524-431c-a7da-eb3e0bda0cfd" />
 
+## Random Forest Pythonilla (RandomForests kansio)
+Projektissa perehdyttiin myös Random Forest algoritmiin, jota käytettiin kiihtyvyysanturidatan luokitteluun. Tavoitteena oli tutustua valmiiksi annettuun Python koodiin, jonka jälkeen opetuksena syntynyt Random Forest rakenne piti tallentaa .h tiedostoon. Tätä tiedostoa sitten käytettiin datan lokerointiin Nordic alustalla. Nordic alustan koodi rakensi tästä confusion matrixin, joka lähetettiin Serial väylän kautta Python ohjelmalle tulostettavaksi. 
+
+Alla pelkistetty esimerkki randomForests.py koodin tuottamasta forest.h tiedostosta. Tähän sai halutessaan käyttää valmiiksi annettua koodia, mutta tässä tapauksessa tämä päätettiin koodata itse. Algoritmin generoima satunnaismetsä siis tallennetaan forest nimiseen taulukkoon, jonka jokaisessa indeksissä on yksi Decision Tree eli päätöspuu. Jokainen päätöspuu koostuu TreeNodeista. TreeNoden left_index ja right_index kertovat, mistä päätöspuun Nodesta (indeksistä) löytyy seuraava Node. 
+
+```
+
+#include <stdint.h>
+
+#define FEATURE_X (0)
+#define FEATURE_Y (1)
+#define FEATURE_Z (2)
+    
+typedef struct TreeNode
+{
+  int16_t threshold;  // Splitting threshold
+  int8_t feature;     // Features (X, Y, Z)
+  int8_t left_index;  // Index to the left node  (< threshold)
+  int8_t right_index; // Index to the right node (>= threshold)
+  int8_t prediction;  // Prediction (if this is a leaf node, otherwise -1)
+};
+
+
+TreeNode forest[10][20] =
+{
+// Decision Tree 1
+ {
+   {1497, 1, 1, 2, -1},
+   {-1, -1, -1, -1, 3},
+   {1440, 0, 3, 6, -1},
+   {1933, 2, 4, 5, -1},
+   {-1, -1, -1, -1, 1},
+   {-1, -1, -1, -1, 4},
+   {1933, 2, 7, 10, -1},
+   {1574, 2, 8, 9, -1},
+   {-1, -1, -1, -1, 5},
+   {-1, -1, -1, -1, 0},
+   {-1, -1, -1, -1, 4},
+ },
+
+ // ... decision trees 2-9
+
+  // Decision tree 10
+ {
+   {1897, 1, 1, 8, -1},
+   {1897, 0, 2, 7, -1},
+   {1545, 2, 3, 4, -1},
+   {-1, -1, -1, -1, 5},
+   {1920, 2, 5, 6, -1},
+   {-1, -1, -1, -1, 3},
+   {-1, -1, -1, -1, 4},
+   {-1, -1, -1, -1, 0},
+   {-1, -1, -1, -1, 2},
+ },
+};
+```
+
+## Random Forest Nordic alustalla (viikko_6_randomforest kansio)
+Nordicille tuli tehdä koodi, joka hyödyntää Python ohjelmalla tulostettua forest.h tiedostoa. Ohjelma mittaa kiihtyvyysanturista dataa, ja laskee Random Forest algoritmin avulla sille oikean suunnan. Ennustuksista laaditaan confusion matrix joka lähetetään Python ohjelmalle visualisointia varten. Alla Serial output ja kuva confusion matrixista. 
+```
+predicted direction: 1
+Classified 40 measurements. Press Button 4 to sent via serial.Confusion matrix =
+cp1 cp2 cp3 cp4 cp5 cp6
+cp1 0   0   0   0   0   0
+cp2 0   40   0   0   0   0
+cp3 0   0   0   0   0   0
+cp4 0   0   0   0   0   0
+cp5 0   0   0   0   0   0
+cp6 0   0   0   0   0   0
+```
+<img width="787" height="592" alt="image" src="https://github.com/user-attachments/assets/dc193488-4db2-4a56-a320-6bd64f17df62" />
 
 
 ## Palvelimet, tietokannat ja raspberry PI reititin
