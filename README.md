@@ -238,6 +238,9 @@ LABEL=""
 ```
 - Minkä nimiseen alikansioon data halutaan tallentaa.
 
+### python_serial_kmeans_client
+Viikolla 6 toteutettu Python client, joka lukee Serial portille tulevaa dataa. Ohjelmaa käytetään viikko_6_kmeans ja viikko_6_randomforest Nordic ohjelmien lähettämän confusion matrixin lukemiseen serial portista ja sen visualisoimiseen matplotlib kirjaston avulla. 
+
 ## Kmeans Pythonilla (kmeans_t kansio)
 Projektissa perehdyttiin kmeans algoritmiin, jota käytettiin kiihtyvyysanturidatan luokitteluun. Tavoitteena oli toteuttaa kmeans itse Python ohjelmointi kielellä, joka luki itse kerättyjä kiihtyvyysanturinäytteitä. Ohjelma luokitteli annetun datan 6 eri lokeroon (klusteriin), jotka vastaavat kiihtyvyysanturin kuutta eri suuntaa (X_DOWN, X_UP, Y_DOWN, Y_UP, Z_DOWN, Z_UP). Ohjelma tuotti keskipisteet.h tiedoston, jota käytettiin myöhemmin kmeansin toteuttamiseksi Nordicin alustalla. Alla esimerkki ohjelman toiminnasta yksinkertaisella random testidatalla.
 
