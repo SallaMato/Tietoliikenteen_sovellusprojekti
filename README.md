@@ -363,4 +363,69 @@ tehtävänä oli vastaanottaa BLE dataa, välittää anturidata
 palvelimille, jotka sitten tallensivat sen tietokantaan.
 
 ## Koneoppimissovellus
-<Tähän voisi kirjoittaa koneoppimismallista jotain>
+### Kiihtyvyysanturin XYZ-data ja esikäsittely
+Eleiden tunnistuksessa hyödynnettiin kolmiakselisen kiihtyvyysanturin aikasarjadataa (**X-, Y- ja Z-akselit**), joka kuvaa liikkeen suunnan ja kiihtyvyyden muutoksia kirjaimia **A**, **I** ja **O** piirrettäessä. Alla olevassa kuvassa kolmen akselin signaalit on piirretty päällekkäin yhdeksästä eri näytteestä(sininen = X, oranssi = Y, vihreä = Z): varsinaisen eleen aikana signaaleissa näkyy selviä kiihtyvyyspiikkejä ja vaihtelua, kun taas liikkeen ulkopuolella arvot tasaantuvat lähelle perusviivaa.
+
+Ennen mallin opetusta aikasarjasignaalit esikäsiteltiin ja muunnettiin aikataajuustason spektrogrammeiksi (lyhytaikainen Fourier-muunnos, STFT) kullekin kolmelle akselille erikseen. Näin kolmesta akselista muodostui kolmikanavainen 2D-esitys (`height × width × 3`), jota konvoluutioneuroverkko (CNN) pystyy käsittelemään kuvamaisen syötteen tavoin.
+
+<img alt="image" src="https://github.com/user-attachments/assets/72cdd854-8f05-4b28-88ba-763b56bada66" />
+
+<img alt="image" src="https://github.com/user-attachments/assets/d6b8b2d9-e16e-4132-8172-cb7f7435991e" />
+
+### Parametrien ja aktivointien määrän pienentäminen
+Alkuperäinen CNN-arkkitehtuuri (mm. `Flatten` ja suuri `Dense`-kerros) tuotti noin 1,6 miljoonaa parametria ja yli 6 Mt:n mallikoon, mikä on liian raskas Nordic nRF5340 DK -mikrokontrollerin (1 Mt Flash, 512 kt RAM) muistirajoihin nähden. Lisäksi suuret välitulokset kasvattaisivat työmuistin (*Peak RAM* / *Tensor Arena*) tarvetta.
+
+### Alkuperäinen malli
+
+| Kerros | Ulostulo | Aktivoinnit (RAM) | Parametrit (Flash) | Laskenta |
+| :--- | :--- | ---: | ---: | ---: |
+| Input/Resizing | 32x32x3 | 3072 | 0 | 0 |
+| Normalization | 32x32x3 | 3072 | 7 | 3072 |
+| Conv2D(32,3x3) | 30x30x32 | 28800 | 896 | 777600 |
+| Conv2D(64,3x3) | 28x28x64 | 50176 | 18496 | 14450688 |
+| MaxPooling2D | 14x14x64 | 12544 | 0 | 0 |
+| Dropout (0.25) | 14x14x64 | 12544 | 0 | 0 |
+| Flatten | 12544 | 12544 | 0 | 0 |
+| Dense (128) | 128 | 128 | 1605760 | 1605632 |
+| Dropout (0.5) | 128 | 128 | 0 | 0 |
+| Dense (3: A, I, O) | 3 | 3 | 387 | 384 |
+| **Yhteensä/Huippu** | | **78976** | **1625546** | **16837376** |
+
+Mallia kevennettiin ja optimoitiin seuraavilla ratkaisuilla:
+* **Spektrogrammin koon pienentäminen (`32×32×3`):** Syötteen tilakoon hallinta pienentää sekä välitulosten (aktivointien) määrää että myöhempien kerrosten laskentatyötä.
+* **Suodatinmäärien ja `MaxPooling2D`-kerrosten käyttö:** Konvoluutiokerrosten suodatinmäärät pidettiin maltillisina ja `MaxPooling2D` puolitti piirrekarttojen leveyden ja korkeuden, mikä pienentää sekä aktivointien määrää että laskentaa.
+* **`Flatten + Dense(128)` korvattiin `GlobalAveragePooling2D`-kerroksella:** Sen sijaan että kaikki piirrekartan arvot suoristettaisiin yhdeksi pitkäksi vektoriksi ja yhdistettäisiin raskaasti `Dense`-kerrokseen, `GlobalAveragePooling2D` laskee jokaisesta piirrekartasta yhden keskiarvon ennen lopullista 3-luokkaista (`A`, `I`, `O`) luokittelukerrosta.
+
+### Uusi malli
+
+| Kerros | Ulostulo | Aktivoinnit (RAM) | Parametrit (Flash) | Laskenta |
+| :--- | :--- | ---: | ---: | ---: |
+| Input/Resizing | 32x32x3 | 3072 | 0 | 0 |
+| Normalization | 32x32x3 | 3072 | 7 | 3072 |
+| Conv2D(16,3x3) | 32x32x16 | 16384 | 448 | 442368 |
+| MaxPooling2D | 16x16x16 | 4096 | 0 | 0 |
+| Conv2D(32,3x3) | 16x16x32 | 8192 | 4640 | 1179648 |
+| MaxPooling2D | 8x8x32 | 2048 | 0 | 0 |
+| Conv2D(32,3x3) | 8x8x32 | 2048 | 9248 | 589824 |
+| GlobalAvgPool2D | 32 | 32 | 0 | 2048 |
+| Dense (3: A, I, O) | 3 | 3 | 99 | 96 |
+| **Yhteensä/Huippu** | | **20480** | **14442** | **2217056** |
+
+Näiden muutosten ansiosta mallin parametrimäärä laski noin 14,4 tuhanteen, jolloin malli mahtuu selvästi nRF5340 DK:n muistiin ja toimii nopeasti.
+
+Vertailu nRF5340 DK:n resursseihin:
+
+| Mittari | Alkuperäinen malli | nRF5340DK | Uusi malli |
+| :--- | :--- | :--- | :--- |
+| **Flash (parametrit)** | 6,2 Mt | 1Mt | 56kt |
+| **RAM (aktivoinnit)** | 308,5kt | 512kt | 80kt |
+| **Suoritusaika** | ~2s | | ~260ms |
+
+### Mallin tarkkuus ja Confusion Matrix
+Optimoitu malli saavutti kolmen kirjaimen (**A**, **I**, **O**) luokittelussa korkean tarkkuuden ilman selkeää ylioppimista opetus- ja validointikäyrien perusteella. Alla oleva sekaannusmatriisi (*confusion matrix*) havainnollistaa, miten hyvin malli erottelee eri kirjaimet toisistaan ja esiintyykö luokkien välillä virheluokitteluja.
+
+<img alt="image" src="https://github.com/user-attachments/assets/ff0932d2-a5c4-472b-910c-a8f2d4f0a6ae" />
+
+
+<img alt="image" src="https://github.com/user-attachments/assets/b6661d36-5c7c-464b-aa67-5cb107fcda3e" />
+
