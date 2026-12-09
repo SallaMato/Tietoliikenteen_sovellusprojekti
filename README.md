@@ -66,180 +66,50 @@ päätettävissä, vaan ne täytyy neuvotella "central" -laitteen kanssa, eli la
 joka ottaa datan vastaan.
 
 ## Python ohjelmat ja rajapinnat
-### python_ble_csv_client
-Viikolla 2 toteutetut python koodit. Tässä kansiossa on kolme eri
-python scriptiä, jotka hyödyntävät Bleak kirjastoa: scanner.py,
-timer_client.py ja ble_csv_client.py. 
+Projektissa toteutetiin lukuisia eri Python ohjelmia, joilla dataa prosessoitiin eri tavoin. Alla olevassa taulukossa ohjelmat, ja lyhyt kuvaus niiden toiminnasta. 
+| Ohjelma                 | Kansio                          | Kuvaus                                                                                             |
+|-------------------------|---------------------------------|----------------------------------------------------------------------------------------------------|
+| scanner.py              | python_ble_csv_client/src       | Skannaa BLE laitteita ja tulostaa niiden nimet ja osoitteet terminaaliin.                          |
+| timer_client.py         | python_ble_csv_client/src       | Tallentaa BLE paketteja .csv tiedostoon, kunnes ajastin menee nollaan.                             |
+| ble_csv_client.py       | python_ble_csv_client/src       | Tallentaa BLE paketteja .csv tiedostoon, kunnes haluttu määrä näytteitä on tallennettu.            |
+| ble_sql_client.py       | python_ble_sql_client/src       | Tallentaa BLE paketteja MySQL tietokantaan, kunnes haluttu määrä näytteitä on tallennettu.         |
+| sql_client.py           | python_sql_client/src           | Hakee MySQL tietokannasta 10 ensimmäistä riviä.                                                    |
+| python_tcp.py           | python_tcp_client/src           | Hakee HTTP protokollalla mittausdataa tietokantapalvelimelta ja tallentaa sen .csv tiedostoon.     |
+| tcp_socket_client.py    | python_tcp_socket_client/src    | TCP socket ohjelma, joka hakee tietoliikennelabran palvelimelta oman groupid:n lähettämät tiedot.  |
+| ble_bin_client.py       | python_ble_binary_client/src    | Tallentaa BLE paketteja .npy (binääri)tiedostoon, kunnes haluttu määrä näytteitä on tallennettu.   |
+| serial_kmeans_client.py | python_serial_kmeans_client/src | Lukee Serial portille tulevan confusion matrixin ja visualisoi sen (matplotlib).                   |
+| randomForests.py        | RandomForests                   | Toteuttaa satunnaismetsä koneoppimisalgoritmin, ja tallentaa metsän rakenteen forest.h tiedostoon. |
+| kmeans_t.py             | kmeans_t                        | Toteuttaa k means koneoppimisalgoritmin, ja tallentaa centroid tiedot keskipisteet.h tiedostoon.   |
 
-#### scanner.py
-Skannaa bluetooth laitteita ja tulostaa niiden nimet ja osoitteet
-terminaaliin.
-
-#### timer_client.py
-Nappaa nrf5340 laitteen lähettämiä BLE paketteja ja tallentaa näytteet
-.csv tiedostoon. Käyttää ajastinta joka lopettaa pakettien nappaamisen
-kun annettu aika on kulunut. Tätä ohjelmaa ei kuitenkaan lopulta
-käytetty mihinkään, sillä ajastimeen perustuvalla ohjelmalla ei voinut
-luotettavasti saada napattua juuri oikeaa määrää näytteitä.
-
-Ohjelman toimintaa voi säätää .env tiedoston avulla muuttujilla:
+Suurin osa Python ohjelmista oli konfiguroitavissa .env tiedoston avulla. Alla esimerkki python_ble_sql_client ohjelman käyttämästä tiedostosta. 
 ```
+# BLE laitteen (nrf5340) bluetooth osoite.
 DEVICE_ADDR=""
-```
-- BLE laitteen (nrf5340) bluetooth osoite.
-```
-CHARACTERISTIC_UUID=""
-```
-- Kiihtyvyysdatan characteristic uuid koodi.
-```  
-PACKET_DATA_LEN_BYTES=""
-```
-- BLE paketin koko tavuina.
-```  
-TIMER_SECONDS=""
-```
-- Kuinka kauan ohjelma nappaa paketteja.
 
-#### ble_csv_client.py
-Nappaa nrf5340 laitteen lähettämiä BLE paketteja ja tallentaa näytteet
-.csv tiedostoon. Käyttäjä voi itse määritellä kuinka monta yksittäistä
-näytettä (x,y,z kolmiarvoa) haluaa napata. Näytteet tallennetaan .csv
-tiedostoon.
-
-Ohjelman toimintaa voi säätää .env tiedoston avulla muuttujilla:
-```
-DEVICE_ADDR=""
-```
-- BLE laitteen (nrf5340) bluetooth osoite.
-```
+# Kiihtyvyysdatan characteristic uuid koodi.
 CHARACTERISTIC_UUID=""
-```
-- Kiihtyvyysdatan characteristic uuid koodi.
-```
+
+# BLE paketin koko tavuina.  
 PACKET_DATA_LEN_BYTES=""
-```
-- BLE paketin koko tavuina.
-```
+
+Kuinka monta yksittäistä (x,y,z) näytettä halutaan napata.
 MAX_SAMPLE_COUNT=""
-```
-- Kuinka monta yksittäistä (x,y,z) näytettä halutaan napata.
 
-### python_ble_sql_client
-Viikolla 3 toteutettu ohjelma. Vastaanottaa Nordic alustan (nRF5340dk)
-lähettämää BLE dataa, ja tallentaa sen MySQL tietokantaan. Ohjelmassa
-pyrittiin erottelemaan BLE pakettien vastaanottaminen ja tietokantaan
-tallentaminen omille säikeille, niin että ne eivät hidastaisi
-toisiaan. Tämä onnistui Bleak kirjaston ja asyncio kirjaston avulla.
-Apuna käytettiin myös myql-connector python kirjastoa.
-
-Ohjelman toimintaa voi säätää .env tiedoston avulla muuttujilla:
-```
-DEVICE_ADDR=""
-```
-- BLE laitteen (nrf5340) bluetooth osoite.
-```
-CHARACTERISTIC_UUID=""
-```
-- Kiihtyvyysdatan characteristic uuid koodi.
-```
-PACKET_DATA_LEN_BYTES=""
-```
-- BLE paketin koko tavuina.  
-```
-MAX_SAMPLE_COUNT=""
-```
-- Kuinka monta yksittäistä (x,y,z) näytettä halutaan napata.
-```
+# MySQL tietokannan IP osoite.
 MYSQL_ADDR=""
-```
-- MySQL tietokannan IP osoite.
-```
+
+# MySQL tietokannan portti.
 MYSQL_PORT=""
-```
-- MySQL tietokannan portti.
-```
+
+MySQL tietokannan käyttäjänimi.
 MYSQL_USER=""
-```
-- MySQL tietokannan käyttäjänimi.
-```
+
+# MySQL tietokannan käyttäjän salasana.
 MYSQL_PASS=""
-```
-- MySQL tietokannan käyttäjän salasana.
-```
+
+# MySQL tietokannan nimi.
 MYSQL_DB_NAME=""
 ```
-- MySQL tietokannan nimi.
-
-### python_sql_client
-Viikolla 3 toteutettu python ohjelma, joka hakee dataa suoraan
-MySQL tietokannasta (10 riviä) ja tulostaa ne terminaaliin.
-
-Ohjelman toimintaa voi säätää .env tiedoston avulla muuttujilla:
-```
-MYSQL_ADDR=""
-```
-- MySQL tietokannan IP osoite.
-```
-MYSQL_PORT=""
-```
-- MySQL tietokannan portti.
-```
-MYSQL_USER=""
-```
-- MySQL tietokannan käyttäjänimi.
-```
-MYSQL_PASS=""
-```
-- MySQL tietokannan käyttäjän salasana.
-```
-MYSQL_DB_NAME=""
-```
-- MySQL tietokannan nimi.
-
-### python_tcp_client
-Viikolla 3 toteutettu TCP-asiakasohjelma, joka hakee
-HTTP protokollaa käyttäen dataa omalta serveriltä.
-Serverillä oleva php script antaa anturimittausdataa, jonka
-sitten asiakasohjelma tallentaa .csv tiedostoon.
-
-### python_tcp_socket_client
-Viikolla 4 toteutettu TCP socket ohjelma, joka
-yhdistää palvelimen tcp porttiin 20000, ja lähettää sinne
-oman id numeron. Palvelimella pyörivä ohjelma lähettää id:tä
-vastaavaa dataa takaisin. Tämä data tallennetaan tekstitiedostoon.
-
-### python_ble_binary_client
-Viikolla 5 toteutettu ohjelma, joka on muuten samankaltainen kuin
-viikolla 2 toteutettu python_ble_csv_client, mutta tallentaa datan
-binäärimuodossa (.npy) tiedostoon. Optimoitu niin että bluetooth
-pakettien nappaaminen on mahdollisimman tehokasta, jotta pysytään
-suuren näytteenottotaajuuden mukana. Ohjelmaa käytettiin datan
-keräämiseen koneoppimismallia varten.
-
-Ohjelman toimintaa voi säätää .env tiedoston avulla muuttujilla:
-```
-DEVICE_ADDR=""
-```
-- BLE laitteen (nrf5340) bluetooth osoite.
-```
-CHARACTERISTIC_UUID=""
-```
-- Kiihtyvyysdatan characteristic uuid koodi.
-```
-PACKET_DATA_LEN_BYTES=""
-```
-- BLE paketin koko tavuina.
-```
-MAX_SAMPLE_COUNT=""
-```
-- Kuinka monta yksittäistä (x,y,z) näytettä halutaan napata.
-```
-LABEL=""
-```
-- Minkä nimiseen alikansioon data halutaan tallentaa.
-
-### python_serial_kmeans_client
-Viikolla 6 toteutettu Python client, joka lukee Serial portille tulevaa dataa. Ohjelmaa käytetään viikko_6_kmeans ja viikko_6_randomforest Nordic ohjelmien lähettämän confusion matrixin lukemiseen serial portista ja sen visualisoimiseen matplotlib kirjaston avulla. 
 
 ## Kmeans Pythonilla (kmeans_t kansio)
 Projektissa perehdyttiin kmeans algoritmiin, jota käytettiin kiihtyvyysanturidatan luokitteluun. Tavoitteena oli toteuttaa kmeans itse Python ohjelmointi kielellä, joka luki itse kerättyjä kiihtyvyysanturinäytteitä. Ohjelma luokitteli annetun datan 6 eri lokeroon (klusteriin), jotka vastaavat kiihtyvyysanturin kuutta eri suuntaa (X_DOWN, X_UP, Y_DOWN, Y_UP, Z_DOWN, Z_UP). Ohjelma tuotti keskipisteet.h tiedoston, jota käytettiin myöhemmin kmeansin toteuttamiseksi Nordicin alustalla. Alla esimerkki ohjelman toiminnasta yksinkertaisella random testidatalla.
@@ -428,4 +298,27 @@ Optimoitu malli saavutti kolmen kirjaimen (**A**, **I**, **O**) luokittelussa ko
 
 
 <img alt="image" src="https://github.com/user-attachments/assets/b6661d36-5c7c-464b-aa67-5cb107fcda3e" />
+
+### Toteutus Nordic alustalla
+Projektissa myös toteutettiin yksi CNN-mallin kerros Nordicissa C-kielellä. Tarkoitus oli todistaa, että se antaa samat tulokset Colab Python mallin kanssa. Kerros joka päätettiin toteuttaa oli "dense" kerros. Kerroksen jokaiselle output-neuronille alustetaan ensin bias-arvo, minkä jälkeen käydään läpi kaikki input-arvot. Jokainen syöte kerrotaan kyseisen neuronin painokertoimella ja lisätään ulostuloon.
+
+```
+void dense(float output[3])
+{
+    for(unsigned int o = 0; o < OUTPUT_SIZE; ++o)
+    {
+        // bias voidaan jo lisätä outputtiin
+        output[o] = layer_biases[o];
+
+        for(unsigned int i = 0; i < INPUT_SIZE; ++i)
+        {
+            // Lasketaan oikea offset weight indeksille
+            unsigned int weight_index = i * OUTPUT_SIZE + o;
+
+            // Kerrotaan jokainen input omalla painokertoimellaan
+            output[o] += layer_input[i] * layer_weights[weight_index];
+        }
+    }
+}
+```
 
