@@ -111,7 +111,7 @@ MYSQL_PASS=""
 MYSQL_DB_NAME=""
 ```
 
-## Kmeans Pythonilla (kmeans_t kansio)
+## Kmeans Pythonilla
 Projektissa perehdyttiin kmeans algoritmiin, jota käytettiin kiihtyvyysanturidatan luokitteluun. Tavoitteena oli toteuttaa kmeans itse Python ohjelmointi kielellä, joka luki itse kerättyjä kiihtyvyysanturinäytteitä. Ohjelma luokitteli annetun datan 6 eri lokeroon (klusteriin), jotka vastaavat kiihtyvyysanturin kuutta eri suuntaa (X_DOWN, X_UP, Y_DOWN, Y_UP, Z_DOWN, Z_UP). Ohjelma tuotti keskipisteet.h tiedoston, jota käytettiin myöhemmin kmeansin toteuttamiseksi Nordicin alustalla. Alla esimerkki ohjelman toiminnasta yksinkertaisella random testidatalla.
 
 ### Keskipisteiden valinta
@@ -131,7 +131,7 @@ Tätä koko prosessia toistetaan kunnes olemme tyytyväisiä. Jokaisella kierrok
 <img width="352" height="195" alt="image" src="https://github.com/user-attachments/assets/9ace6788-efe1-4391-bf41-385a7ab6caa4" />
 
 
-## Kmeans Nordic alustalla (viikko_6_kmeans kansio)
+## Kmeans Nordic alustalla
 Kmeans algoritmin toteuttamiseen Nordicilla käytettiin aiemmin Pythonilla tuotettua keskipisteet.h tiedostoa. Ohjelma prosessoi kiihtyvyysanturista luettua dataa, lokeroi sen keskipisteet.h tiedoston avulla, ja lähettää tuloksena saadun confusion matrix taulukon sarjaportista Python ohjelmalle visualisointia varten. Alla olevassa esimerkissä näkyy ohjelman toiminta:
 
 Serial output, jossa näkyy että ohjelma lukee anturiarvoja joissa Z on suurin:
@@ -150,7 +150,7 @@ cp6 0   0   0   0   0   0
 Python ohjelman tuottama confusion matrix:
 <img width="796" height="582" alt="image" src="https://github.com/user-attachments/assets/06cb1622-5524-431c-a7da-eb3e0bda0cfd" />
 
-## Random Forest Pythonilla (RandomForests kansio)
+## Random Forest Pythonilla
 Projektissa perehdyttiin myös Random Forest algoritmiin, jota käytettiin kiihtyvyysanturidatan luokitteluun. Tavoitteena oli tutustua valmiiksi annettuun Python koodiin, jonka jälkeen opetuksena syntynyt Random Forest rakenne piti tallentaa .h tiedostoon. Tätä tiedostoa sitten käytettiin datan lokerointiin Nordic alustalla. Nordic alustan koodi rakensi tästä confusion matrixin, joka lähetettiin Serial väylän kautta Python ohjelmalle tulostettavaksi. 
 
 Alla pelkistetty esimerkki randomForests.py koodin tuottamasta forest.h tiedostosta. Tähän sai halutessaan käyttää valmiiksi annettua koodia, mutta tässä tapauksessa tämä päätettiin koodata itse. Algoritmin generoima satunnaismetsä siis tallennetaan forest nimiseen taulukkoon, jonka jokaisessa indeksissä on yksi Decision Tree eli päätöspuu. Jokainen päätöspuu koostuu TreeNodeista. TreeNoden left_index ja right_index kertovat, mistä päätöspuun Nodesta (indeksistä) löytyy seuraava Node. 
@@ -207,7 +207,7 @@ TreeNode forest[10][20] =
 };
 ```
 
-## Random Forest Nordic alustalla (viikko_6_randomforest kansio)
+## Random Forest Nordic alustalla
 Nordicille tuli tehdä koodi, joka hyödyntää Python ohjelmalla tulostettua forest.h tiedostoa. Ohjelma mittaa kiihtyvyysanturista dataa, ja laskee Random Forest algoritmin avulla sille oikean suunnan. Ennustuksista laaditaan confusion matrix joka lähetetään Python ohjelmalle visualisointia varten. Alla Serial output ja kuva confusion matrixista. 
 ```
 predicted direction: 1
@@ -226,7 +226,8 @@ cp6 0   0   0   0   0   0
 ## Palvelimet, tietokannat ja raspberry PI reititin
 Projektissa oli käytössä kaksi virtuaalista Ubuntu palvelinta.
 Toinen oli tarkoitettu testikäyttöön ja toinen tuotantoon. Palvelimille
-asennettiin MySQL tietokannat.
+asennettiin MySQL tietokannat. Palvelimelle tehtiin myös palomuuri
+konfiguraatio iptables työkalun avulla.
 
 Raspberry PI toimi palvelimien ja nrf5340 laitteen välissä. Sen
 tehtävänä oli vastaanottaa BLE dataa, välittää anturidata
